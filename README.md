@@ -1,8 +1,10 @@
 # RMA 退货管理平台
 
-多租户 3PL（第三方物流）退货管理 SaaS 的工程骨架。这个仓库目前能在本地把 Web、API 和 PostgreSQL 跑起来，退货单、质检、租户权限等业务会在后续变更里再加。
+多租户 3PL（第三方物流）退货管理 SaaS。本地可以跑 Web、API 和 PostgreSQL。已经有登录、租户隔离、仓库、库位、员工，以及批量导入导出。退货单和质检还没做。
 
 功能清单和数据库设计见 [docs/design.md](docs/design.md)。
+库里实际有哪些表见 [docs/db-objects.md](docs/db-objects.md)。
+交接见 [docs/HANDOFF.md](docs/HANDOFF.md)，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 订单补件和配件入库见 [docs/parts-replenishment.md](docs/parts-replenishment.md)。
 给写代码的 AI 看的项目约定见 [CLAUDE.md](CLAUDE.md)。
 
@@ -11,7 +13,7 @@
 - pnpm workspaces + Turborepo
 - `apps/web`：Next.js（App Router）+ TypeScript + Tailwind CSS，带 PWA manifest
 - `apps/api`：NestJS REST，Swagger 在 `/docs`，健康检查为 `GET /health`
-- `packages/db`：PostgreSQL + Prisma，占位模型 `Organization`，并带第一条迁移
+- `packages/db`：PostgreSQL + Prisma。业务表有 Tenant、Merchant、User、Membership、Warehouse、Location；早期占位表 Organization 还在，但业务租户用 Tenant
 - `packages/shared`：Web 和 API 共用的类型
 - Docker Compose：本地 PostgreSQL 与 Redis
 
@@ -199,7 +201,7 @@ docker compose down
 
 ## 当前范围
 
-工程骨架之外，已经接上 Clerk 登录和租户隔离。退货单等业务还没做。数据库设计见 `docs/design.md`。
+已经接上 Clerk 登录、租户隔离、仓库、库位、员工和批量导入导出。退货单等业务还没做。库里实际对象见 `docs/db-objects.md`，不要只看设计稿。
 
 ## 连接 Supabase
 
@@ -233,7 +235,7 @@ DIRECT_URL=postgresql://rma:rma@localhost:15432/rma?schema=public
 pnpm db:migrate:cloud
 ```
 
-成功后打开 Supabase 的 **Table Editor**，应能看到表 `Organization`。
+成功后打开 Supabase 的 **Table Editor**，应能看到 `Tenant`、`Merchant`、`User`、`Membership`、`Warehouse`、`Location`，以及早期占位表 `Organization`。云端项目若已暂停，先不要执行这一步。
 
 用云端数据库启动本机 Web 和 API：
 
